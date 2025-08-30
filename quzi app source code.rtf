@@ -1,0 +1,223 @@
+{\rtf1\ansi\ansicpg1252\deff0\nouicompat\deflang1033{\fonttbl{\f0\fnil\fcharset0 Calibri;}}
+{\*\generator Riched20 10.0.19041}\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\qc\b\f0\fs22\lang9 QUIZAPP \par
+
+\pard\sa200\sl276\slmult1\b0 <!DOCTYPE html>\par
+<html lang="en">\par
+<head>\par
+    <meta charset="UTF-8">\par
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\par
+    <title>Quiz App</title>\par
+    <style>\par
+        body \{\par
+            font-family: Arial, sans-serif;\par
+            background-image: url('https://images.unsplash.com/photo-1542273917363-3b1817f69a2d'); /* Updated background image */\par
+            background-size: cover;\par
+            background-position: center;\par
+            height: 100vh;\par
+            margin: 0;\par
+            display: flex;\par
+            justify-content: center;\par
+            align-items: center;\par
+            color: #fff;\par
+        \}\par
+\par
+        .quiz-container \{\par
+            background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent background */\par
+            padding: 20px;\par
+            border-radius: 8px;\par
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\par
+            width: 350px;\par
+            text-align: center;\par
+        \}\par
+\par
+        #question-container \{\par
+            margin-bottom: 20px;\par
+        \}\par
+\par
+        .answer-btn \{\par
+            display: block;\par
+            margin: 10px 0;\par
+            padding: 12px;\par
+            width: 100%;\par
+            background-color: #28a745;\par
+            color: white;\par
+            border: none;\par
+            border-radius: 8px;\par
+            font-size: 16px;\par
+            cursor: pointer;\par
+            transition: background-color 0.3s ease;\par
+        \}\par
+\par
+        .answer-btn:hover \{\par
+            background-color: #218838;\par
+        \}\par
+\par
+        .next-btn, #restart-btn \{\par
+            padding: 12px;\par
+            background-color: #007bff;\par
+            color: white;\par
+            border: none;\par
+            border-radius: 8px;\par
+            cursor: pointer;\par
+            font-size: 16px;\par
+            transition: background-color 0.3s ease;\par
+        \}\par
+\par
+        .next-btn:hover, #restart-btn:hover \{\par
+            background-color: #0056b3;\par
+        \}\par
+\par
+        .hidden \{\par
+            display: none;\par
+        \}\par
+\par
+        h2 \{\par
+            color: #333;\par
+        \}\par
+\par
+        /* Add image style */\par
+        .quiz-container img \{\par
+            width: 100%;\par
+            border-radius: 8px;\par
+            margin-bottom: 20px;\par
+        \}\par
+    </style>\par
+</head>\par
+<body>\par
+    <div class="quiz-container">\par
+        <!-- Add image inside the quiz -->\par
+        <img src="https://images.unsplash.com/photo-1542273917363-3b1817f69a2d" alt="Quiz Image">\par
+\par
+        <div id="quiz">\par
+            <div id="question-container">\par
+                <h2 id="question">Question</h2>\par
+                <div class="answers">\par
+                    <button class="answer-btn" id="answer-1"></button>\par
+                    <button class="answer-btn" id="answer-2"></button>\par
+                    <button class="answer-btn" id="answer-3"></button>\par
+                    <button class="answer-btn" id="answer-4"></button>\par
+                </div>\par
+            </div>\par
+            <button id="next-button" class="next-btn">Next</button>\par
+        </div>\par
+        <div id="result-container" class="hidden">\par
+            <h2>Your Score: <span id="score"></span></h2>\par
+            <button id="restart-btn">Restart Quiz</button>\par
+        </div>\par
+    </div>\par
+\par
+    <!-- Add a clicking sound -->\par
+    <audio id="click-sound" src="https://www.soundjay.com/button/beep-07.wav" preload="auto"></audio>\par
+\par
+    <script>\par
+        const questions = [\par
+            \{\par
+                question: "What is the capital of France?",\par
+                options: ["Berlin", "Madrid", "Paris", "Rome"],\par
+                answer: 2\par
+            \},\par
+            \{\par
+                question: "Which planet is known as the Red Planet?",\par
+                options: ["Earth", "Mars", "Jupiter", "Saturn"],\par
+                answer: 1\par
+            \},\par
+            \{\par
+                question: "What is the largest ocean on Earth?",\par
+                options: ["Atlantic", "Indian", "Arctic", "Pacific"],\par
+                answer: 3\par
+            \},\par
+            \{\par
+                question: "Who wrote 'Romeo and Juliet'?",\par
+                options: ["Shakespeare", "Dickens", "Hemingway", "Austen"],\par
+                answer: 0\par
+            \},\par
+            \{\par
+                question: "What is the largest continent?",\par
+                options: ["Africa", "Asia", "Europe", "North America"],\par
+                answer: 1\par
+            \},\par
+            \{\par
+                question: "Who invented the telephone?",\par
+                options: ["Thomas Edison", "Nikola Tesla", "Alexander Graham Bell", "Marie Curie"],\par
+                answer: 2\par
+            \},\par
+            \{\par
+                question: "Which animal is known as the king of the jungle?",\par
+                options: ["Lion", "Elephant", "Tiger", "Bear"],\par
+                answer: 0\par
+            \}\par
+        ];\par
+\par
+        let currentQuestionIndex = 0;\par
+        let score = 0;\par
+\par
+        const questionElement = document.getElementById('question');\par
+        const answerBtns = document.querySelectorAll('.answer-btn');\par
+        const nextButton = document.getElementById('next-button');\par
+        const resultContainer = document.getElementById('result-container');\par
+        const scoreElement = document.getElementById('score');\par
+        const restartBtn = document.getElementById('restart-btn');\par
+        const quizContainer = document.getElementById('quiz');\par
+\par
+        const clickSound = document.getElementById('click-sound'); // Get the audio element\par
+\par
+        function loadQuestion() \{\par
+            const currentQuestion = questions[currentQuestionIndex];\par
+            questionElement.textContent = currentQuestion.question;\par
+            answerBtns.forEach((btn, index) => \{\par
+                btn.textContent = currentQuestion.options[index];\par
+                btn.onclick = () => \{\par
+                    playClickSound(); // Play sound on click\par
+                    checkAnswer(index);\par
+                \};\par
+            \});\par
+        \}\par
+\par
+        function checkAnswer(selectedIndex) \{\par
+            const correctIndex = questions[currentQuestionIndex].answer;\par
+            if (selectedIndex === correctIndex) \{\par
+                score++;\par
+            \}\par
+            nextButton.disabled = false;\par
+        \}\par
+\par
+        function nextQuestion() \{\par
+            currentQuestionIndex++;\par
+            if (currentQuestionIndex < questions.length) \{\par
+                loadQuestion();\par
+                nextButton.disabled = true;\par
+            \} else \{\par
+                showResult();\par
+            \}\par
+        \}\par
+\par
+        function showResult() \{\par
+            quizContainer.classList.add('hidden');\par
+            resultContainer.classList.remove('hidden');\par
+            scoreElement.textContent = score;\par
+        \}\par
+\par
+        function restartQuiz() \{\par
+            currentQuestionIndex = 0;\par
+            score = 0;\par
+            quizContainer.classList.remove('hidden');\par
+            resultContainer.classList.add('hidden');\par
+            loadQuestion();\par
+            nextButton.disabled = true;\par
+        \}\par
+\par
+        function playClickSound() \{\par
+            clickSound.play(); // Play the sound\par
+        \}\par
+\par
+        nextButton.addEventListener('click', nextQuestion);\par
+        restartBtn.addEventListener('click', restartQuiz);\par
+\par
+        loadQuestion();\par
+        nextButton.disabled = true;\par
+    </script>\par
+</body>\par
+</html>\par
+}
+ 
